@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/contexts/AuthContext";
 import Link from "next/link";
-import { api, setAuthToken } from "@/src/lib/api";
+import { api } from "@/src/lib/api";
 
 export default function CreateTaskPage() {
   const [title, setTitle] = useState("");
@@ -21,7 +21,7 @@ export default function CreateTaskPage() {
     setError("");
 
     if (!title || !description || !dueDate) {
-      setError("All fields are required");
+      setError("All fields are required.");
       return;
     }
 
@@ -79,8 +79,7 @@ export default function CreateTaskPage() {
               <input
                 id="title"
                 type="text"
-                required
-                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
+                className="w-full px-4 py-2 border text-black placeholder-gray-400 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
                 placeholder="Enter task title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -96,9 +95,8 @@ export default function CreateTaskPage() {
               </label>
               <textarea
                 id="description"
-                required
                 rows={5}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
+                className="w-full px-4 py-2 border text-black placeholder-gray-400 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
                 placeholder="Describe your task"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -114,7 +112,7 @@ export default function CreateTaskPage() {
               </label>
               <select
                 id="status"
-                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
+                className="w-full px-4 py-2 border text-black placeholder-gray-400 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
@@ -134,26 +132,26 @@ export default function CreateTaskPage() {
               <input
                 id="dueDate"
                 type="date"
-                required
-                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
+                className="w-full px-4 py-2 border text-black placeholder-gray-400 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 ">
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 py-3 px-4 text-white bg-blue-600 hover:bg-blue-700 rounded-md font-medium text-sm transition disabled:opacity-50"
+                className="flex-1 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
               >
                 {isLoading ? "Creating..." : "Create Task"}
               </button>
 
-              <Link href="/tasks">
-                <span className="flex-1 py-3 px-4 text-gray-700 bg-white border border-gray-300 rounded-md text-sm text-center hover:bg-gray-50 transition">
-                  Cancel
-                </span>
+              <Link
+                href="/tasks"
+                className="flex-1 py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 text-center"
+              >
+                Cancel
               </Link>
             </div>
           </form>

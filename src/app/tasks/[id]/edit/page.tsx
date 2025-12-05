@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/src/contexts/AuthContext";
 import Link from "next/link";
-import { api, setAuthToken } from "@/src/lib/api";
+import { api } from "@/src/lib/api";
 
 interface Task {
   id: string;
@@ -56,7 +56,7 @@ export default function EditTaskPage() {
     setError("");
 
     if (!title || !description || !dueDate) {
-      setError("All fields are required");
+      setError("All fields are required.");
       return;
     }
 
@@ -127,8 +127,7 @@ export default function EditTaskPage() {
               <input
                 id="title"
                 type="text"
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 border text-black placeholder-gray-400 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 placeholder="Enter task title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -144,9 +143,8 @@ export default function EditTaskPage() {
               </label>
               <textarea
                 id="description"
-                required
                 rows={5}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 border text-black placeholder-gray-400 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 placeholder="Enter task description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -162,7 +160,7 @@ export default function EditTaskPage() {
               </label>
               <select
                 id="status"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 border text-black placeholder-gray-400 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
@@ -182,8 +180,7 @@ export default function EditTaskPage() {
               <input
                 id="dueDate"
                 type="date"
-                required
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 border text-black placeholder-gray-400 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
               />

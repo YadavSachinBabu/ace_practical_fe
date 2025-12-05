@@ -1,6 +1,7 @@
-'use client';
+"use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { api, setAuthToken } from '../lib/api';
 
 interface User {
   id: string;
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (storedToken && storedUser) {
       setToken(storedToken);
       setUser(JSON.parse(storedUser));
+      setAuthToken(storedToken);
     }
   }, []);
 
@@ -38,25 +40,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('http://localhost:3000/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || 'Login failed');
-      }
-
-      const data = await response.json();
+      const { data } = await api.post('/auth/login', { email, password });
       if (data.token && data.user) {
         setToken(data.token);
         setUser(data.user);
         localStorage.setItem('auth_token', data.token);
         localStorage.setItem('auth_user', JSON.stringify(data.user));
+        setAuthToken(data.token);
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Login failed';
@@ -71,23 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch('http://localhost:3000/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || 'Registration failed');
+      const { data } = await api.post('/auth/register', { email, password });
+      if (data.token && data.user) {
+        setToken(data.token);
+        setUser(data.user);
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('auth_user', JSON.stringify(data.user));
+        setAuthToken(data.token);
       }
-
-      const data = await response.json();
-      setUser(data);
-      // Auto-login after registration
-      await login(email, password);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Registration failed';
       setError(message);
@@ -97,11 +78,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
+  const logout = async () => {
+    try {
+      const { data } = await api.post(
+        "/auth/logout",
+        {}
+      );
+      setUser(null);
+      setToken(null);
+
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("auth_user");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Registration failed';
+      setError(message);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
