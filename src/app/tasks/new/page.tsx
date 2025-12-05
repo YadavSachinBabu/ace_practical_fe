@@ -1,0 +1,164 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/src/contexts/AuthContext";
+import Link from "next/link";
+import { api, setAuthToken } from "@/src/lib/api";
+
+export default function CreateTaskPage() {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [status, setStatus] = useState("To Do");
+  const [dueDate, setDueDate] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+  const { token } = useAuth();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (!title || !description || !dueDate) {
+      setError("All fields are required");
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      await api.post("/tasks", {
+        title,
+        description,
+        status,
+        dueDate,
+      });
+      router.push("/tasks");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create task");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100">
+      {/* Navbar */}
+      <nav className="bg-white shadow-md border-b">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <h1 className="text-2xl font-bold text-gray-900">Task Manager</h1>
+        </div>
+      </nav>
+
+      <div className="max-w-2xl mx-auto py-12 px-6">
+        <Link href="/tasks">
+          <span className="text-blue-600 hover:text-blue-700 mb-6 inline-block">
+            ← Back to Tasks
+          </span>
+        </Link>
+
+        <div className="bg-white rounded-lg shadow-lg p-8 border border-gray-200">
+          <h2 className="text-2xl font-semibold text-gray-800 mb-6">
+            Create New Task
+          </h2>
+
+          {error && (
+            <div className="rounded-md bg-red-50 border border-red-200 p-4 mb-6">
+              <p className="text-sm font-medium text-red-700">{error}</p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label
+                htmlFor="title"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Title *
+              </label>
+              <input
+                id="title"
+                type="text"
+                required
+                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
+                placeholder="Enter task title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="description"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Description *
+              </label>
+              <textarea
+                id="description"
+                required
+                rows={5}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
+                placeholder="Describe your task"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="status"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Status
+              </label>
+              <select
+                id="status"
+                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+              >
+                <option value="To Do">To Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="dueDate"
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                Due Date *
+              </label>
+              <input
+                id="dueDate"
+                type="date"
+                required
+                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="flex-1 py-3 px-4 text-white bg-blue-600 hover:bg-blue-700 rounded-md font-medium text-sm transition disabled:opacity-50"
+              >
+                {isLoading ? "Creating..." : "Create Task"}
+              </button>
+
+              <Link href="/tasks">
+                <span className="flex-1 py-3 px-4 text-gray-700 bg-white border border-gray-300 rounded-md text-sm text-center hover:bg-gray-50 transition">
+                  Cancel
+                </span>
+              </Link>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
